@@ -10,5 +10,5 @@ export function init(window) {
 
 export const makeStyle = style.makeStyle
 export const makeStyleString = style.makeStyleString
-export { newView, registerIconInfo } from "./blocks.js"
+export { newView, registerIconInfo, hasIcon } from "./blocks.js"
 export { registerIcon, registerCategoryStyle } from "./style.js"

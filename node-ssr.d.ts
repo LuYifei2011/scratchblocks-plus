@@ -6,6 +6,7 @@ import type {
   Document as DocumentInstance,
   DocumentConstructor,
   DocumentView as DocumentViewInstance,
+  ExtensionManifest,
   Icon as IconInstance,
   IconConstructor,
   Input as InputInstance,
@@ -13,12 +14,26 @@ import type {
   Label as LabelInstance,
   LabelConstructor,
   LanguageData,
+  RegisterBlockOptions,
+  RegisterCategoryOptions,
+  RegisterIconOptions,
+  RegisteredExtension,
   RenderOptions,
   Script as ScriptInstance,
   ScriptConstructor,
 } from "./index.js"
 
-export type { LanguageData, RenderOptions } from "./index.js"
+export type {
+  LanguageData,
+  RenderOptions,
+  ExtensionManifest,
+  ExtensionBlock,
+  ExtensionTranslation,
+  RegisteredExtension,
+  RegisterBlockOptions,
+  RegisterCategoryOptions,
+  RegisterIconOptions,
+} from "./index.js"
 
 export type Label = LabelInstance
 export type Icon = IconInstance
@@ -31,6 +46,18 @@ export type DocumentView = DocumentViewInstance
 
 export const allLanguages: Record<string, LanguageData>
 export function loadLanguages(languages: Record<string, LanguageData>): void
+export function registerExtension(
+  manifest: ExtensionManifest,
+): RegisteredExtension
+export function registerIcon(options: RegisterIconOptions): void
+export function registerCategory(options: RegisterCategoryOptions): void
+export function registerBlock(options: RegisterBlockOptions): void
+export function registerBlockTranslation(
+  lang: string,
+  blockId: string,
+  spec: string,
+  aliases?: string[],
+): void
 
 export const Label: LabelConstructor
 export const Icon: IconConstructor

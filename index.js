@@ -24,6 +24,7 @@ import {
 } from "./syntax/index.js"
 import * as scratch2 from "./scratch2/index.js"
 import * as scratch3 from "./scratch3/index.js"
+import { createExtensionRegistrar } from "./extension-registration.js"
 
 export default function (window) {
   const document = window.document
@@ -37,6 +38,10 @@ export default function (window) {
   }
 
   function updateStyles() {
+    // Minimal SSR documents have no root or installed page styles.
+    if (!document.documentElement) {
+      return
+    }
     const style2 = document.getElementById("scratchblocks-scratch2-style")
     if (style2) {
       style2.textContent = scratch2.makeStyleString()
@@ -357,6 +362,13 @@ export default function (window) {
     }
   }
 
+  const registerExtension = createExtensionRegistrar({
+    registerIcon,
+    registerCategory,
+    updateStyles,
+    hasIcon: name => scratch2.hasIcon(name) || scratch3.hasIcon(name),
+  })
+
   return {
     allLanguages: allLanguages, // read-only
     loadLanguages: loadLanguages,
@@ -391,6 +403,7 @@ export default function (window) {
     getElementById: getElementById,
 
     // Custom Extensions
+    registerExtension: registerExtension,
     registerIcon: registerIcon,
     registerCategory: registerCategory,
     registerBlock: registerBlock,

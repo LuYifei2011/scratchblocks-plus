@@ -57,6 +57,11 @@ export const {
   Document,
   newView,
   render,
+  registerExtension,
+  registerIcon,
+  registerCategory,
+  registerBlock,
+  registerBlockTranslation,
 } = sb
 
 export { parse }

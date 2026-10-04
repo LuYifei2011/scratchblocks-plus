@@ -382,6 +382,50 @@ export interface RegisterBlockOptions {
   hasLoopArrow?: boolean
 }
 
+export interface ExtensionTranslation {
+  spec: string
+  aliases?: string[]
+}
+
+export interface ExtensionBlock extends ExtensionTranslation {
+  inputs?: string[]
+  shape:
+    | "stack"
+    | "cap"
+    | "hat"
+    | "cat"
+    | "reporter"
+    | "boolean"
+    | "ring"
+    | "c-block"
+    | "c-block cap"
+  hasLoopArrow?: boolean
+}
+
+export interface ExtensionManifest {
+  id: string
+  name?: string
+  icons?: RegisterIconOptions[]
+  category?: {
+    icon?: string
+    aliases?: string[]
+    styles?: Pick<
+      CategoryStyles,
+      "scratch2" | "scratch3" | "scratch3HighContrast" | "scratch3Outline"
+    >
+  }
+  /** Local opcode keys. Registered block IDs are `${id}.${opcode}`. */
+  blocks: Record<string, ExtensionBlock>
+  /** English is defined by each block's spec and aliases. */
+  translations?: Record<string, Record<string, string | ExtensionTranslation>>
+}
+
+export interface RegisteredExtension {
+  id: string
+  name: string
+  blockIds: string[]
+}
+
 /**
  * Main scratchblocks API exposed by the default export
  */
@@ -431,6 +475,7 @@ export interface ScratchblocksAPI {
   getElementById(view: DocumentView, id: string): SVGElement | null
 
   // Custom extensions
+  registerExtension(manifest: ExtensionManifest): RegisteredExtension
   registerIcon(options: RegisterIconOptions): void
   registerCategory(options: RegisterCategoryOptions): void
   registerBlock(options: RegisterBlockOptions): void

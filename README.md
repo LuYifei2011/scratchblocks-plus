@@ -141,6 +141,118 @@ const block = document.scripts[0].blocks[0]
 console.log(block.info.id) // "MOTION_MOVESTEPS"
 ```
 
+### Custom extensions
+
+Register a complete extension before parsing its blocks:
+
+```js
+import scratchblocks from "scratchblocks-plus"
+
+const extension = scratchblocks.registerExtension({
+  id: "demo",
+  name: "Demo",
+  category: {
+    styles: {
+      scratch3: {
+        primary: "#0fbd8c",
+        secondary: "#0da57a",
+        tertiary: "#0b8e69",
+      },
+    },
+  },
+  blocks: {
+    greet: {
+      spec: "hello %1",
+      aliases: ["greet %1"],
+      inputs: ["%s"],
+      shape: "stack",
+    },
+  },
+  translations: {
+    zh_cn: {
+      greet: { spec: "你好 %1", aliases: ["问候 %1"] },
+    },
+  },
+})
+
+console.log(extension.blockIds) // ["demo.greet"]
+const doc = scratchblocks.parse("hello [world]")
+```
+
+The extension ID is also its category name. Block keys are local opcodes;
+the API generates `extensionId.opcode` IDs and registers each `spec` and its
+aliases in English. IDs and opcodes accept letters, digits, underscores and
+hyphens. Each spec or alias must contain every numbered input exactly once
+(`%1` through `%9`); translations can reorder them. Inputs use the existing
+types, such as `%s`, `%n`, `%b`, `%c`, `%m`, and `%d.note`. Supported shapes are
+`stack`, `cap`, `hat`, `cat`, `reporter`, `boolean`, `ring`, `c-block`, and
+`c-block cap`; loops may also set `hasLoopArrow: true`.
+
+Translations accept a spec string or `{ spec, aliases }`. Language codes are
+matched case-insensitively, treating `_` and `-` alike. Load the normal language
+pack with `loadLanguages()` before parsing in that language. Extension
+translations are saved even if that pack is not yet loaded, and are reapplied
+when a fresh pack replaces it. Define English on the blocks, not in
+`translations.en`.
+
+`category.aliases` adds names usable in `:: category` overrides. Category colors
+must be three- or six-digit hex colors. Styles may include `scratch2` (one color),
+`scratch3`, `scratch3HighContrast`, and `scratch3Outline` (each a
+`{ primary, secondary, tertiary }` palette). Omitted styles get usable defaults:
+Scratch 2 uses the primary color, high contrast uses the Scratch 3 palette, and
+outline uses white with its tertiary border color. Supply a separate high
+contrast palette when needed.
+
+Add an `icons` array using the existing `RegisterIconOptions` format, then
+reference an icon's `name` in `category.icon`, or set `inline: true` and use
+`@iconName` in a spec. Icon names contain letters only and are globally unique;
+prefix them with your extension name to avoid collisions. If only Scratch 2 or
+Scratch 3 artwork is supplied, it is reused for the other renderer. A high
+contrast variant must use the same dimensions and vertical offset as its
+Scratch 3 artwork.
+
+```js
+// Spread these fields into your extension manifest.
+const iconOptions = {
+  icons: [{
+    name: "demoIcon",
+    inline: true,
+    scratch3: {
+      width: 40,
+      height: 40,
+      source: { type: "image", data: "data:image/png;base64,..." },
+    },
+  }],
+  category: { icon: "demoIcon" },
+}
+```
+
+`registerExtension()` validates the entire manifest before registering any
+definitions, rejects duplicate extension/category/block/icon IDs, and refreshes
+installed page styles once. Existing SVGs must be rendered again by the caller.
+Registries remain shared within one loaded library module; reinitializing the
+renderer does not create an isolated registry. Unloading and replacement are
+not supported. Existing `registerIcon`, `registerCategory`, `registerBlock`, and
+`registerBlockTranslation` calls remain available.
+
+Node.js uses the same manifest and returns the same registration result:
+
+```js
+import {
+  registerExtension,
+  renderToSVGString,
+} from "scratchblocks-plus/node-ssr"
+
+registerExtension(myExtensionManifest)
+const svg = renderToSVGString("hello [world]")
+```
+
+This API accepts extension metadata only. If an application reads TurboWarp
+extensions or another external format, it must obtain and convert that metadata
+outside the library, then pass the resulting manifest to `registerExtension()`.
+The example site's existing TurboWarp loader does this conversion before calling
+the API.
+
 TypeScript model names are available as type-only exports from the browser
 entry:
 

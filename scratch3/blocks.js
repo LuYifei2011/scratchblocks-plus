@@ -170,6 +170,10 @@ export function registerIconInfo(name, width, height, dy = 0) {
   customIcons[name] = { width, height, dy }
 }
 
+export function hasIcon(name) {
+  return Object.hasOwn(IconView.icons, name)
+}
+
 export class IconView {
   constructor(icon) {
     Object.assign(this, icon)

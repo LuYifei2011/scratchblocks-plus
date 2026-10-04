@@ -26,6 +26,12 @@ export const aliasCategories = Object.assign(Object.create(null), {
   other: "grey",
 })
 
+export function hasCategoryName(name) {
+  return (
+    overrideCategories.includes(name) || Object.hasOwn(aliasCategories, name)
+  )
+}
+
 export function registerCategoryName(name, icon, aliases = []) {
   overrideCategories.push(name)
   for (const alias of aliases) {
@@ -169,6 +175,38 @@ export const unicodeIcons = {
 }
 
 export const allLanguages = {}
+// Keep extension translations separate from replaceable language packs.
+const extensionTranslations = new Map()
+
+export function normalizeLanguageCode(code) {
+  return code.toLowerCase().replace(/_/g, "-")
+}
+
+function applyExtensionTranslations(code) {
+  const translations = extensionTranslations.get(normalizeLanguageCode(code))
+  if (translations) {
+    for (const [id, { spec, aliases }] of translations) {
+      registerBlockTranslation(code, id, spec, aliases)
+    }
+  }
+}
+
+export function registerExtensionTranslations(translations) {
+  for (const [code, blocks] of translations) {
+    let saved = extensionTranslations.get(code)
+    if (!saved) {
+      saved = new Map()
+      extensionTranslations.set(code, saved)
+    }
+    for (const [id, translation] of blocks) {
+      saved.set(id, translation)
+    }
+  }
+  for (const code of Object.keys(allLanguages)) {
+    applyExtensionTranslations(code)
+  }
+}
+
 function loadLanguage(code, language) {
   const blocksByHash = (language.blocksByHash = {})
 
@@ -240,6 +278,7 @@ function loadLanguage(code, language) {
 
   language.code = code
   allLanguages[code] = language
+  applyExtensionTranslations(code)
 }
 export function loadLanguages(languages) {
   Object.keys(languages).forEach(code => loadLanguage(code, languages[code]))
